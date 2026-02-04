@@ -1,0 +1,199 @@
+{% extends "base.html" %}
+
+{% block title %}{{ event.title }} - EventsPlatform{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row mb-4">
+        <div class="col-md-8">
+            {% if event.image %}
+                <img src="{{ event.image.url }}" class="img-fluid rounded" style="max-height: 400px; width: 100%; object-fit: cover;">
+            {% else %}
+                <div class="bg-light rounded d-flex align-items-center justify-content-center" style="height: 400px;">
+                    <i class="fas fa-image fa-5x" style="color: #ddd;"></i>
+                </div>
+            {% endif %}
+        </div>
+        <div class="col-md-4">
+            <div class="card mb-4">
+                <div class="card-body">
+                    <h5 class="card-title">{{ event.title }}</h5>
+                    <div class="mb-3">
+                        <span class="badge badge-status">{{ event.get_category_display }}</span>
+                        <span class="badge bg-info">{{ event.get_status_display }}</span>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <strong><i class="fas fa-calendar-alt"></i> Date et Heure</strong>
+                        <p>{{ event.date|date:"d F Y à H:i" }}</p>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <strong><i class="fas fa-map-marker-alt"></i> Localisation</strong>
+                        <p>{{ event.location }}<br>{{ event.address }}</p>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <strong><i class="fas fa-users"></i> Capacité</strong>
+                        <p>{{ event.capacity }} places</p>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <strong><i class="fas fa-user-tie"></i> Organisateur</strong>
+                        <p>{{ event.organizer.get_full_name|default:event.organizer.username }}</p>
+                    </div>
+                    
+                    {% if user.is_authenticated and user == event.organizer %}
+                        <hr>
+                        <a href="{% url 'events:manage_event' event.id %}" class="btn btn-primary w-100 mb-2">
+                            <i class="fas fa-cog"></i> Gérer l'Événement
+                        </a>
+                        <a href="{% url 'events:event_edit' event.id %}" class="btn btn-warning w-100 mb-2">
+                            <i class="fas fa-edit"></i> Modifier
+                        </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tickets -->
+    <div class="row mb-4">
+        <div class="col-md-8">
+            <h3 class="mb-4"><i class="fas fa-ticket-alt"></i> Billets Disponibles</h3>
+            <div class="row">
+                {% for ticket in tickets %}
+                    <div class="col-md-6 mb-3">
+                        <div class="card">
+                            <div class="card-body">
+                                <h5 class="card-title">{{ ticket.category }}</h5>
+                                <p class="card-text">{{ ticket.description }}</p>
+                                <div class="mb-3">
+                                    <strong>Prix:</strong> <span class="badge bg-success">{{ ticket.price }} Ariary</span><br>
+                                    <strong>Places disponibles:</strong> 
+                                    {% if ticket.available_count > 0 %}
+                                        <span class="text-success">{{ ticket.available_count }} / {{ ticket.quantity }}</span>
+                                    {% else %}
+                                        <span class="text-danger">Complet</span>
+                                    {% endif %}
+                                </div>
+                                
+                                {% if user.is_authenticated %}
+                                    {% if ticket.available_count > 0 %}
+                                        <a href="{% url 'reservations:reserve_ticket' ticket.id %}" class="btn btn-primary w-100">
+                                            <i class="fas fa-shopping-cart"></i> Réserver
+                                        </a>
+                                    {% else %}
+                                        <button class="btn btn-secondary w-100" disabled>Complet</button>
+                                    {% endif %}
+                                {% else %}
+                                    <a href="{% url 'users:login' %}" class="btn btn-primary w-100">
+                                        <i class="fas fa-sign-in-alt"></i> Se connecter pour réserver
+                                    </a>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                {% empty %}
+                    <div class="col-12">
+                        <div class="alert alert-warning">
+                            <i class="fas fa-exclamation-triangle"></i> Aucun billet disponible.
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Description -->
+    <div class="row mb-4">
+        <div class="col-md-8">
+            <h3 class="mb-3"><i class="fas fa-info-circle"></i> Description</h3>
+            <p>{{ event.description }}</p>
+        </div>
+    </div>
+
+    <!-- Sessions -->
+    {% if sessions %}
+        <div class="row mb-4">
+            <div class="col-md-8">
+                <h3 class="mb-3"><i class="fas fa-clock"></i> Programme</h3>
+                {% for session in sessions %}
+                    <div class="card mb-3">
+                        <div class="card-body">
+                            <h5 class="card-title">{{ session.title }}</h5>
+                            <p class="card-text text-muted">{{ session.description }}</p>
+                            <div class="small">
+                                <i class="fas fa-clock"></i> {{ session.start_time|date:"H:i" }} - {{ session.end_time|date:"H:i" }}<br>
+                                {% if session.speaker %}<i class="fas fa-user"></i> {{ session.speaker }}<br>{% endif %}
+                                {% if session.room %}<i class="fas fa-door-open"></i> {{ session.room }}{% endif %}
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+    {% endif %}
+
+    <!-- Reviews -->
+    <div class="row mb-4">
+        <div class="col-md-8">
+            <h3 class="mb-3"><i class="fas fa-star"></i> Avis ({{ reviews.count }})</h3>
+            
+            {% if user.is_authenticated %}
+                <div class="card mb-4">
+                    <div class="card-body">
+                        <h5 class="card-title">Ajouter un avis</h5>
+                        <a href="{% url 'reservations:add_review' event.id %}" class="btn btn-primary">
+                            <i class="fas fa-pen"></i> Écrire un avis
+                        </a>
+                    </div>
+                </div>
+            {% endif %}
+            
+            {% if reviews %}
+                <div class="mb-3">
+                    <strong>Note moyenne:</strong> 
+                    <span class="rating">
+                        {% for i in "12345" %}
+                            {% if i|add:0 <= average_rating %}
+                                <i class="fas fa-star"></i>
+                            {% else %}
+                                <i class="far fa-star"></i>
+                            {% endif %}
+                        {% endfor %}
+                        ({{ average_rating|floatformat:1 }}/5)
+                    </span>
+                </div>
+                
+                {% for review in reviews %}
+                    <div class="card mb-3">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-start">
+                                <div>
+                                    <h6 class="card-title">{{ review.user.get_full_name|default:review.user.username }}</h6>
+                                    <div class="rating">
+                                        {% for i in "12345" %}
+                                            {% if i|add:0 <= review.rating %}
+                                                <i class="fas fa-star"></i>
+                                            {% else %}
+                                                <i class="far fa-star"></i>
+                                            {% endif %}
+                                        {% endfor %}
+                                    </div>
+                                </div>
+                                <small class="text-muted">{{ review.created_at|date:"d M Y" }}</small>
+                            </div>
+                            <p class="card-text mt-2">{{ review.comment }}</p>
+                        </div>
+                    </div>
+                {% endfor %}
+            {% else %}
+                <div class="alert alert-info">
+                    <i class="fas fa-info-circle"></i> Aucun avis pour le moment.
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

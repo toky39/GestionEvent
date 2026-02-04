@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+
+{% block title %}Mes Réservations - EventsPlatform{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="container">
+        <h1><i class="fas fa-ticket-alt"></i> Mes Réservations</h1>
+    </div>
+</div>
+
+<div class="container py-5">
+    {% if reservations %}
+        <div class="row">
+            {% for reservation in reservations %}
+                <div class="col-md-6 col-lg-4 mb-4">
+                    <div class="card">
+                        <div class="card-body">
+                            <h5 class="card-title">{{ reservation.ticket.event.title }}</h5>
+                            
+                            <div class="mb-3">
+                                <span class="badge badge-status">{{ reservation.get_status_display }}</span>
+                            </div>
+                            
+                            <div class="small mb-3">
+                                <div class="mb-2">
+                                    <strong>Type de billet:</strong><br>{{ reservation.ticket.category }}
+                                </div>
+                                <div class="mb-2">
+                                    <strong>Quantité:</strong> {{ reservation.quantity }}
+                                </div>
+                                <div class="mb-2">
+                                    <strong>Prix unitaire:</strong> {{ reservation.ticket.price }} Ariary
+                                </div>
+                                <div class="mb-2">
+                                    <strong>Total:</strong> <span class="text-success">{{ reservation.total_amount }} Ariary</span>
+                                </div>
+                                <div class="mb-2">
+                                    <strong>Réservé le:</strong> {{ reservation.created_at|date:"d/m/Y H:i" }}
+                                </div>
+                            </div>
+                            
+                            <div class="d-grid gap-2">
+                                <a href="{% url 'reservations:reservation_detail' reservation.id %}" class="btn btn-primary btn-sm">
+                                    <i class="fas fa-eye"></i> Détails
+                                </a>
+                                
+                                {% if reservation.status == 'PAID' %}
+                                    <a href="{% url 'reservations:download_ticket' reservation.id %}" class="btn btn-success btn-sm">
+                                        <i class="fas fa-download"></i> Télécharger Billet
+                                    </a>
+                                {% endif %}
+                                
+                                {% if reservation.status in 'PENDING,CONFIRMED' %}
+                                    <a href="{% url 'reservations:cancel_reservation' reservation.id %}" class="btn btn-danger btn-sm">
+                                        <i class="fas fa-trash"></i> Annuler
+                                    </a>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="row">
+            <div class="col-md-8 mx-auto">
+                <div class="alert alert-info text-center">
+                    <i class="fas fa-info-circle"></i>
+                    <p class="mb-0">Vous n'avez pas de réservations. 
+                        <a href="{% url 'events:event_list' %}">Découvrez les événements</a>
+                    </p>
+                </div>
+            </div>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

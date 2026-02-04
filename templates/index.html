@@ -1,0 +1,127 @@
+{% extends "base.html" %}
+
+{% block title %}Accueil - EventsPlatform{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero">
+    <div class="container">
+        <h1>Découvrez les Meilleurs Événements</h1>
+        <p>Réservez vos billets et ne manquez aucun événement!</p>
+        <a href="{% url 'events:event_list' %}" class="btn btn-light btn-lg">
+            <i class="fas fa-search"></i> Parcourir les événements
+        </a>
+        {% if not user.is_authenticated %}
+            <a href="{% url 'users:register' %}" class="btn btn-outline-light btn-lg ms-2">
+                <i class="fas fa-user-plus"></i> Créer un compte
+            </a>
+        {% endif %}
+    </div>
+</section>
+
+<!-- Featured Events -->
+<section class="py-5">
+    <div class="container">
+        <h2 class="mb-4"><i class="fas fa-star"></i> Événements à la Une</h2>
+        <div class="row">
+            {% for event in events %}
+                {% if forloop.counter <= 3 %}
+                    <div class="col-md-6 col-lg-4 mb-4">
+                        <div class="event-card">
+                            {% if event.image %}
+                                <img src="{{ event.image.url }}" class="event-card-img">
+                            {% else %}
+                                <div class="event-card-img d-flex align-items-center justify-content-center">
+                                    <i class="fas fa-image" style="font-size: 3rem; opacity: 0.3;"></i>
+                                </div>
+                            {% endif %}
+                            <div class="card-body">
+                                <div class="mb-2">
+                                    <span class="badge bagde-status">{{ event.get_category_display }}</span>
+                                    <span class="badge bg-info">{{ event.get_status_display }}</span>
+                                </div>
+                                <h5 class="card-title">{{ event.title }}</h5>
+                                <p class="card-text text-muted">{{ event.description|truncatewords:15 }}</p>
+                                <div class="mb-3">
+                                    <i class="fas fa-calendar-alt"></i> {{ event.date|date:"d M Y H:i" }}<br>
+                                    <i class="fas fa-map-marker-alt"></i> {{ event.location }}
+                                </div>
+                                <a href="{% url 'events:event_detail' event.id %}" class="btn btn-primary w-100">
+                                    Voir Plus <i class="fas fa-arrow-right"></i>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                {% endif %}
+            {% empty %}
+                <div class="col-12">
+                    <div class="alert alert-info">
+                        <i class="fas fa-info-circle"></i> Aucun événement disponible pour le moment.
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+        <div class="text-center mt-4">
+            <a href="{% url 'events:event_list' %}" class="btn btn-primary btn-lg">Voir Tous les Événements</a>
+        </div>
+    </div>
+</section>
+
+<!-- Call to Action -->
+<section class="py-5" style="background-color: var(--light-color);">
+    <div class="container text-center">
+        <h2 class="mb-4">Devenir Organisateur</h2>
+        <p class="lead mb-4">Créez et gérez vos propres événements en quelques clics!</p>
+        {% if user.is_authenticated %}
+            {% if user.profile.role == 'USER' %}
+                <a href="{% url 'users:upgrade_to_organizer' %}" class="btn btn-primary btn-lg">
+                    <i class="fas fa-crown"></i> Devenir Organisateur
+                </a>
+            {% elif user.profile.role == 'ORGANIZER' %}
+                <a href="{% url 'events:event_create' %}" class="btn btn-primary btn-lg">
+                    <i class="fas fa-plus-circle"></i> Créer un Événement
+                </a>
+            {% endif %}
+        {% else %}
+            <a href="{% url 'users:register' %}" class="btn btn-primary btn-lg">
+                <i class="fas fa-user-plus"></i> S'inscrire
+            </a>
+        {% endif %}
+    </div>
+</section>
+
+<!-- Stats Section -->
+<section class="py-5">
+    <div class="container">
+        <div class="row text-center">
+            <div class="col-md-4 mb-4">
+                <div class="card">
+                    <div class="card-body">
+                        <i class="fas fa-calendar fa-3x text-primary mb-3"></i>
+                        <h5 class="card-title">{{ total_events|default:'0' }}</h5>
+                        <p class="card-text">Événements</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4 mb-4">
+                <div class="card">
+                    <div class="card-body">
+                        <i class="fas fa-users fa-3x text-success mb-3"></i>
+                        <h5 class="card-title">{{ total_users|default:'0' }}</h5>
+                        <p class="card-text">Utilisateurs</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4 mb-4">
+                <div class="card">
+                    <div class="card-body">
+                        <i class="fas fa-ticket-alt fa-3x text-info mb-3"></i>
+                        <h5 class="card-title">{{ total_reservations|default:'0' }}</h5>
+                        <p class="card-text">Réservations</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

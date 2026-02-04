@@ -1,0 +1,186 @@
+{% extends "base.html" %}
+
+{% block title %}Gérer l'Événement - EventsPlatform {% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="container">
+        <div class="d-flex justify-content-between align-items-center">
+            <h1><i class="fas fa-cog"></i> {{ event.title }}</h1>
+            <span class="badge badge-status">{{ event.get_status_display }}</span>
+        </div>
+    </div>
+</div>
+
+<div class="container py-5">
+    <div class="row">
+        <div class="col-md-4 mb-4">
+            <div class="card">
+                <div class="card-body text-center">
+                    <div class="mb-3">
+                        <h6>Statut</h6>
+                        <p>{{ event.get_status_display }}</p>
+                    </div>
+                    <div class="mb-3">
+                        <h6>Capacité</h6>
+                        <p>{{ event.capacity }} places</p>
+                    </div>
+                    <div class="mb-3">
+                        <h6>Ventes Totales</h6>
+                        <p class="text-success h5">{{ total_sales|floatformat:2 }} Ariary</p>
+                    </div>
+                    
+                    <form method="post" class="d-grid gap-2">
+                        {% csrf_token %}
+                        {% if event.status == 'DRAFT' %}
+                            <button type="submit" name="action" value="publish" class="btn btn-success">
+                                <i class="fas fa-upload"></i> Publier
+                            </button>
+                        {% elif event.status == 'PUBLISHED' %}
+                            <a href="{% url 'events:confirm_cancel_event' event.id %}" class="btn btn-danger w-100">
+                                <i class="fas fa-times"></i> Annuler l'Événement
+                            </a>
+                        {% endif %}
+                        
+                        <a href="{% url 'events:event_edit' event.id %}" class="btn btn-warning">
+                            <i class="fas fa-edit"></i> Modifier
+                        </a>
+                        <a href="{% url 'events:event_detail' event.id %}" class="btn btn-info">
+                            <i class="fas fa-eye"></i> Voir
+                        </a>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-8 mb-4">
+            <!-- Sessions -->
+            <div class="card mb-4">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0"><i class="fas fa-clock"></i> Sessions</h5>
+                    <a href="{% url 'events:add_session' event.id %}" class="btn btn-sm btn-primary">
+                        <i class="fas fa-plus"></i> Ajouter
+                    </a>
+                </div>
+                <div class="card-body">
+                    {% if sessions %}
+                        <div class="list-group">
+                            {% for session in sessions %}
+                                <div class="list-group-item">
+                                    <h6 class="mb-1">{{ session.title }}</h6>
+                                    <small class="text-muted">
+                                        {{ session.start_time|date:"d M H:i" }} - {{ session.end_time|date:"H:i" }}
+                                        {% if session.speaker %} | {{ session.speaker }}{% endif %}
+                                    </small>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <p class="text-muted">Aucune session</p>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Tickets -->
+            <div class="card mb-4">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0"><i class="fas fa-ticket-alt"></i> Billets</h5>
+                    <a href="{% url 'events:add_ticket' event.id %}" class="btn btn-sm btn-primary">
+                        <i class="fas fa-plus"></i> Ajouter
+                    </a>
+                </div>
+                <div class="card-body">
+                    {% if tickets %}
+                        <div class="table-responsive">
+                            <table class="table table-sm">
+                                <thead>
+                                    <tr>
+                                        <th>Catégorie</th>
+                                        <th>Prix</th>
+                                        <th>Quantité</th>
+                                        <th>Vendus</th>
+                                        <th>Disponibles</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for ticket in tickets %}
+                                        <tr>
+                                            <td>{{ ticket.category }}</td>
+                                            <td>{{ ticket.price }} €</td>
+                                            <td>{{ ticket.quantity }}</td>
+                                            <td>{{ ticket.sold_count }}</td>
+                                            <td>
+                                                {% if ticket.available_count > 0 %}
+                                                    <span class="text-success">{{ ticket.available_count }}</span>
+                                                {% else %}
+                                                    <span class="text-danger">Complet</span>
+                                                {% endif %}
+                                            </td>
+                                            <td>
+                                                <div class="btn-group btn-group-sm" role="group">
+                                                    <a href="{% url 'events:edit_ticket' event.id ticket.id %}" 
+                                                       class="btn btn-warning" 
+                                                       title="Modifier ce billet">
+                                                        <i class="fas fa-edit"></i> Modifier
+                                                    </a>
+                                                    <a href="{% url 'events:delete_ticket' event.id ticket.id %}" 
+                                                       class="btn btn-danger" 
+                                                       title="Supprimer ce billet">
+                                                        <i class="fas fa-trash"></i> Supprimer
+                                                    </a>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <p class="text-muted">Aucun billet configuré</p>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Réservations -->
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-list"></i> Réservations ({{ reservations.count }})</h5>
+                </div>
+                <div class="card-body">
+                    {% if reservations %}
+                        <div class="table-responsive">
+                            <table class="table table-sm table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>Utilisateur</th>
+                                        <th>Billet</th>
+                                        <th>Quantité</th>
+                                        <th>Total</th>
+                                        <th>Statut</th>
+                                        <th>Date</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for reservation in reservations %}
+                                        <tr>
+                                            <td>{{ reservation.user.get_full_name|default:reservation.user.username }}</td>
+                                            <td>{{ reservation.ticket.category }}</td>
+                                            <td>{{ reservation.quantity }}</td>
+                                            <td>{{ reservation.total_amount }} Ariary</td>
+                                            <td><span class="badge badge-status">{{ reservation.get_status_display }}</span></td>
+                                            <td>{{ reservation.created_at|date:"d/m/Y" }}</td>
+                                        </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <p class="text-muted">Aucune réservation</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

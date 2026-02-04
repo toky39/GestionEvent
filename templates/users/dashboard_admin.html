@@ -1,0 +1,116 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard Admin - EventsPlatform{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="container">
+        <h1><i class="fas fa-shield-alt"></i> Tableau de Bord Admin</h1>
+    </div>
+</div>
+
+<div class="container py-5">
+    <!-- Stats -->
+    <div class="row mb-5">
+        <div class="col-md-4">
+            <div class="card text-center">
+                <div class="card-body">
+                    <i class="fas fa-users fa-3x text-primary mb-3"></i>
+                    <h6 class="card-title">Utilisateurs</h6>
+                    <h2>{{ total_users }}</h2>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card text-center">
+                <div class="card-body">
+                    <i class="fas fa-calendar fa-3x text-success mb-3"></i>
+                    <h6 class="card-title">Événements</h6>
+                    <h2>{{ total_events }}</h2>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card text-center">
+                <div class="card-body">
+                    <i class="fas fa-ticket-alt fa-3x text-info mb-3"></i>
+                    <h6 class="card-title">Réservations</h6>
+                    <h2>{{ total_reservations }}</h2>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Management -->
+    <div class="row">
+        <div class="col-md-6 mb-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-users"></i> Gestion Utilisateurs</h5>
+                </div>
+                <div class="card-body">
+                    <a href="{% url 'users:users_management' %}" class="btn btn-primary w-100">
+                        <i class="fas fa-cog"></i> Gérer les Utilisateurs
+                    </a>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-6 mb-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-file-alt"></i> Rapports</h5>
+                </div>
+                <div class="card-body">
+                    <p class="text-muted">Fonctionnalité à venir</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Events -->
+    <div class="row">
+        <div class="col-md-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-list"></i> Événements Récents</h5>
+                </div>
+                <div class="card-body">
+                    {% if recent_events %}
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>Titre</th>
+                                        <th>Organisateur</th>
+                                        <th>Date</th>
+                                        <th>Statut</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for event in recent_events %}
+                                        <tr>
+                                            <td>{{ event.title }}</td>
+                                            <td>{{ event.organizer.get_full_name|default:event.organizer.username }}</td>
+                                            <td>{{ event.date|date:"d/m/Y H:i" }}</td>
+                                            <td><span class="badge badge-status">{{ event.get_status_display }}</span></td>
+                                            <td>
+                                                <a href="{% url 'events:event_detail' event.id %}" class="btn btn-sm btn-info">
+                                                    Voir
+                                                </a>
+                                            </td>
+                                        </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <p class="text-muted">Aucun événement</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

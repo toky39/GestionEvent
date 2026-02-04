@@ -1,0 +1,152 @@
+{% extends "base.html" %}
+
+{% block title %}Mes Statistiques de Ventes - EventsPlatform{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="container">
+        <h1><i class="fas fa-chart-line"></i> Mes Statistiques de Ventes</h1>
+    </div>
+</div>
+
+<div class="container py-5">
+    <!-- Cartes de statistiques résumées -->
+    <div class="row mb-5">
+        <div class="col-md-3 mb-3">
+            <div class="card text-center">
+                <div class="card-body">
+                    <h6 class="text-muted mb-2">Événements Créés</h6>
+                    <h2 class="text-primary">{{ stats.total_events }}</h2>
+                    <small class="text-success">{{ stats.published_events }} publiés</small>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-3 mb-3">
+            <div class="card text-center">
+                <div class="card-body">
+                    <h6 class="text-muted mb-2">Réservations</h6>
+                    <h2 class="text-info">{{ stats.total_reservations }}</h2>
+                    <small class="text-success">{{ stats.paid_reservations }} payées</small>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-3 mb-3">
+            <div class="card text-center border-success">
+                <div class="card-body">
+                    <h6 class="text-muted mb-2">Revenu Total</h6>
+                    <h2 class="text-success">{{ total_revenue }} €</h2>
+                    <small class="text-muted">Tous les temps</small>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-3 mb-3">
+            <div class="card text-center">
+                <div class="card-body">
+                    <h6 class="text-muted mb-2">Taux de Conversion</h6>
+                    <h2 class="text-warning">{{ conversion_rate }}%</h2>
+                    <small class="text-muted">Événements publiés</small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Graphiques -->
+    <div class="row">
+        <!-- Graphique: Revenu par Événement -->
+        {% if stats.chart_by_event %}
+            <div class="col-md-6 mb-4">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="mb-0"><i class="fas fa-bar-chart"></i> Revenu par Événement</h5>
+                    </div>
+                    <div class="card-body">
+                        {{ stats.chart_by_event|safe }}
+                    </div>
+                </div>
+            </div>
+        {% endif %}
+
+        <!-- Graphique: Évolution des Ventes -->
+        {% if stats.chart_timeline %}
+            <div class="col-md-6 mb-4">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="mb-0"><i class="fas fa-line-chart"></i> Évolution des Ventes (30 jours)</h5>
+                    </div>
+                    <div class="card-body">
+                        {{ stats.chart_timeline|safe }}
+                    </div>
+                </div>
+            </div>
+        {% endif %}
+    </div>
+
+    <!-- Tableau détaillé des ventes par événement -->
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-table"></i> Détails des Ventes par Événement</h5>
+                </div>
+                <div class="card-body">
+                    {% if stats.sales_by_event %}
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>Événement</th>
+                                        <th class="text-right">Montant Total (€)</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for event, amount in stats.sales_by_event.items %}
+                                        <tr>
+                                            <td>{{ event }}</td>
+                                            <td class="text-right text-success"><strong>{{ amount|floatformat:2 }}</strong></td>
+                                        </tr>
+                                    {% endfor %}
+                                    <tr class="table-active">
+                                        <td><strong>TOTAL</strong></td>
+                                        <td class="text-right"><strong class="text-success">{{ total_revenue }} €</strong></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <p class="text-muted text-center py-4">
+                            <i class="fas fa-info-circle"></i> Aucune vente pour le moment
+                        </p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Actions -->
+    <div class="row mt-4">
+        <div class="col-12">
+            <a href="{% url 'users:dashboard' %}" class="btn btn-secondary">
+                <i class="fas fa-arrow-left"></i> Retour au Dashboard
+            </a>
+        </div>
+    </div>
+</div>
+
+<style>
+    .text-right {
+        text-align: right;
+    }
+    
+    .card {
+        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+    
+    .card-header {
+        background-color: #f8f9fa;
+        border-bottom: 1px solid #dee2e6;
+    }
+</style>
+{% endblock %}

@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+
+{% block title %}Changer le Rôle de l'Utilisateur - EventsPlatform{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="container">
+        <h1><i class="fas fa-user-edit"></i> Changer le Rôle</h1>
+    </div>
+</div>
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title mb-4">{{ user.get_full_name|default:user.username }}</h5>
+                    
+                    <form method="post">
+                        {% csrf_token %}
+                        
+                        <div class="mb-3">
+                            <label for="roleSelect" class="form-label">Rôle</label>
+                            <select class="form-select" id="roleSelect" name="role">
+                                {% for code, label in user.profile.ROLE_CHOICES %}
+                                    <option value="{{ code }}" {% if user.profile.role == code %}selected{% endif %}>
+                                        {{ label }}
+                                    </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        
+                        <button type="submit" class="btn btn-primary w-100">
+                            <i class="fas fa-save"></i> Enregistrer
+                        </button>
+                        <a href="{% url 'users:users_management' %}" class="btn btn-secondary w-100 mt-2">
+                            <i class="fas fa-arrow-left"></i> Annuler
+                        </a>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

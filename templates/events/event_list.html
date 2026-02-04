@@ -1,0 +1,147 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Événements - EventsPlatform{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="container">
+        <h1><i class="fas fa-list"></i> Tous les Événements</h1>
+    </div>
+</div>
+
+<div class="container py-5">
+    <div class="row mb-4">
+        <!-- Filters -->
+        <div class="col-md-3 mb-4">
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title">Filtres</h5>
+                    <form method="get" class="filter-form">
+                        <div class="mb-3">
+                            <label for="searchInput" class="form-label">Rechercher</label>
+                            <input type="text" class="form-control" id="searchInput" name="search" 
+                                   value="{{ search }}" placeholder="Titre ou description...">
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="categorySelect" class="form-label">Catégorie</label>
+                            <select class="form-select" id="categorySelect" name="category">
+                                <option value="">-- Toutes les catégories --</option>
+                                {% for code, name in categories %}
+                                    <option value="{{ code }}" {% if request.GET.category == code %}selected{% endif %}>
+                                        {{ name }}
+                                    </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="locationInput" class="form-label">Localisation</label>
+                            <input type="text" class="form-control" id="locationInput" name="location" placeholder="Ville...">
+                        </div>
+                        
+                        <button type="submit" class="btn btn-primary w-100">
+                            <i class="fas fa-filter"></i> Filtrer
+                        </button>
+                        <a href="{% url 'events:event_list' %}" class="btn btn-outline-secondary w-100 mt-2">
+                            <i class="fas fa-redo"></i> Réinitialiser
+                        </a>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Events List -->
+        <div class="col-md-9">
+            {% if events %}
+                <div class="row">
+                    {% for event in events %}
+                        <div class="col-md-6 col-lg-6 mb-4">
+                            <div class="event-card">
+                                {% if event.image %}
+                                    <img src="{{ event.image.url }}" class="event-card-img">
+                                {% else %}
+                                    <div class="event-card-img d-flex align-items-center justify-content-center">
+                                        <i class="fas fa-image" style="font-size: 3rem; opacity: 0.3;"></i>
+                                    </div>
+                                {% endif %}
+                                <div class="card-body">
+                                    <div class="mb-2">
+                                        <span class="badge badge-status">{{ event.get_category_display }}</span>
+                                        <span class="badge bg-{{ event.status|lower }}">{{ event.get_status_display }}</span>
+                                    </div>
+                                    <h5 class="card-title">{{ event.title }}</h5>
+                                    <p class="card-text text-muted small">{{ event.description|truncatewords:10 }}</p>
+                                    
+                                    <div class="mb-3 small">
+                                        <div class="mb-2">
+                                            <i class="fas fa-calendar-alt text-primary"></i> 
+                                            {{ event.date|date:"d M Y H:i" }}
+                                        </div>
+                                        <div class="mb-2">
+                                            <i class="fas fa-map-marker-alt text-danger"></i> 
+                                            {{ event.location }}
+                                        </div>
+                                        {% if event.event_tickets.all %}
+                                            <div>
+                                                <i class="fas fa-tag text-success"></i>
+                                                À partir de {{ event.event_tickets.all|first|lower }} €
+                                            </div>
+                                        {% endif %}
+                                    </div>
+                                    
+                                    <a href="{% url 'events:event_detail' event.id %}" class="btn btn-primary w-100">
+                                        Voir Détails <i class="fas fa-arrow-right"></i>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+
+                <!-- Pagination -->
+                {% if is_paginated %}
+                    <nav aria-label="Page navigation" class="mt-4">
+                        <ul class="pagination justify-content-center">
+                            {% if page_obj.has_previous %}
+                                <li class="page-item">
+                                    <a class="page-link" href="?page=1">Première</a>
+                                </li>
+                                <li class="page-item">
+                                    <a class="page-link" href="?page={{ page_obj.previous_page_number }}">Précédente</a>
+                                </li>
+                            {% endif %}
+
+                            {% for num in page_obj.paginator.page_range %}
+                                {% if page_obj.number == num %}
+                                    <li class="page-item active">
+                                        <span class="page-link">{{ num }}</span>
+                                    </li>
+                                {% else %}
+                                    <li class="page-item">
+                                        <a class="page-link" href="?page={{ num }}">{{ num }}</a>
+                                    </li>
+                                {% endif %}
+                            {% endfor %}
+
+                            {% if page_obj.has_next %}
+                                <li class="page-item">
+                                    <a class="page-link" href="?page={{ page_obj.next_page_number }}">Suivante</a>
+                                </li>
+                                <li class="page-item">
+                                    <a class="page-link" href="?page={{ page_obj.paginator.num_pages }}">Dernière</a>
+                                </li>
+                            {% endif %}
+                        </ul>
+                    </nav>
+                {% endif %}
+            {% else %}
+                <div class="alert alert-info">
+                    <i class="fas fa-info-circle"></i> Aucun événement ne correspond à votre recherche.
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

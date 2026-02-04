@@ -1,0 +1,110 @@
+{% extends 'base.html' %}
+
+{% block title %}Check-in Réservation - {{ block.super }}{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-md-8 mx-auto">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0">Check-in Réservation</h4>
+                </div>
+                
+                <div class="card-body">
+                    <!-- Informations de l'événement -->
+                    <div class="alert alert-info">
+                        <h5>{{ event.title }}</h5>
+                        <p class="mb-0">{{ event.date|date:"d/m/Y à H:i" }}</p>
+                    </div>
+
+                    <!-- Informations de la réservation -->
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <h6 class="text-muted">Participant</h6>
+                            <p class="lead">{{ reservation.user.get_full_name|default:reservation.user.username }}</p>
+                        </div>
+                        <div class="col-md-6">
+                            <h6 class="text-muted">Billet</h6>
+                            <p class="lead">{{ reservation.ticket.name }}</p>
+                        </div>
+                    </div>
+
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <h6 class="text-muted">Quantité</h6>
+                            <p class="lead">{{ reservation.quantity }}</p>
+                        </div>
+                        <div class="col-md-6">
+                            <h6 class="text-muted">Statut</h6>
+                            <p class="lead">
+                                {% if reservation.is_checked_in %}
+                                    <span class="badge badge-success">Utilisé</span>
+                                {% else %}
+                                    <span class="badge badge-warning">Valide</span>
+                                {% endif %}
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Code QR -->
+                    {% if reservation.qr_code %}
+                    <div class="mb-4 text-center">
+                        <h6 class="text-muted">Code QR</h6>
+                        <img src="data:image/png;base64,{{ reservation.qr_code }}" alt="QR Code" style="max-width: 250px;">
+                    </div>
+                    {% endif %}
+
+                    <!-- Statut du check-in -->
+                    {% if reservation.is_checked_in %}
+                    <div class="alert alert-success">
+                        <strong>Ce billet a déjà été utilisé</strong><br>
+                        Utilisé le: {{ reservation.checked_in_at|date:"d/m/Y à H:i:s" }}
+                        {% if reservation.checked_in_by %}
+                        <br>Par: {{ reservation.checked_in_by.get_full_name|default:reservation.checked_in_by.username }}
+                        {% endif %}
+                    </div>
+                    {% else %}
+                    <!-- Formulaire de check-in -->
+                    <form method="POST">
+                        {% csrf_token %}
+                        <div class="form-group">
+                            <label for="entry_point">Point d'entrée (optionnel)</label>
+                            <input type="text" class="form-control" id="entry_point" name="entry_point" placeholder="Ex: Entrée A">
+                        </div>
+                        
+                        <div class="form-group">
+                            <button type="submit" class="btn btn-success btn-lg btn-block">
+                                ✓ Confirmer le Check-in
+                            </button>
+                        </div>
+                    </form>
+                    {% endif %}
+
+                    <!-- Lien pour revenir -->
+                    <hr>
+                    <a href="{% url 'events:manage_event' event.id %}" class="btn btn-secondary">
+                        Retour à la gestion d'événement
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .card {
+        box-shadow: 0 0 20px rgba(0, 0, 0, 0.1);
+    }
+    
+    .lead {
+        font-size: 1.25rem;
+        font-weight: 500;
+    }
+    
+    .text-muted {
+        font-size: 0.875rem;
+        letter-spacing: 0.5px;
+    }
+</style>
+{% endblock %}

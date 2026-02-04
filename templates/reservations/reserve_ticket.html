@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+
+{% block title %}Réserver un Billet - EventsPlatform{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="container">
+        <h1><i class="fas fa-shopping-cart"></i> Réserver un Billet</h1>
+    </div>
+</div>
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title">{{ ticket.event.title }}</h5>
+                    <p class="text-muted">{{ ticket.category }}</p>
+                    
+                    <div class="alert alert-info">
+                        <strong>Prix par billet:</strong> <span class="text-primary h5">{{ ticket.price }} Ariary</span><br>
+                        <strong>Places disponibles:</strong> {{ ticket.available_count }}
+                    </div>
+                    
+                    <form method="post">
+                        {% csrf_token %}
+                        
+                        <div class="mb-3">
+                            <label for="{{ form.quantity.id_for_label }}" class="form-label">{{ form.quantity.label }}</label>
+                            {{ form.quantity }}
+                            {% if form.quantity.errors %}
+                                <div class="invalid-feedback d-block">{{ form.quantity.errors }}</div>
+                            {% endif %}
+                            <small class="text-muted d-block mt-1">
+                                <i class="fas fa-info-circle"></i> 
+                                Sélectionnez le nombre de billets. Le prix total sera calculé à l'étape suivante.
+                            </small>
+                        </div>
+                        
+                        <button type="submit" class="btn btn-primary w-100">
+                            <i class="fas fa-check"></i> Continuer vers le paiement
+                        </button>
+                        <a href="{% url 'events:event_detail' ticket.event.id %}" class="btn btn-secondary w-100 mt-2">
+                            <i class="fas fa-arrow-left"></i> Annuler
+                        </a>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

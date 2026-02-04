@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+
+{% block title %}Supprimer Ticket - EventsPlatform{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="container">
+        <h1><i class="fas fa-exclamation-triangle"></i> Supprimer un Ticket</h1>
+    </div>
+</div>
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card border-danger">
+                <div class="card-header bg-danger text-white">
+                    <h5 class="mb-0">Êtes-vous certain?</h5>
+                </div>
+                <div class="card-body">
+                    <p>Vous êtes sur le point de supprimer le ticket suivant:</p>
+                    <div class="alert alert-warning">
+                        <strong>{{ ticket.category }}</strong> - {{ ticket.price|floatformat:2 }}Ariary
+                        <br>
+                        <small class="text-muted">Quantité: {{ ticket.quantity }} | Vendus: {{ ticket.sold_count }}</small>
+                    </div>
+                    
+                    <p class="text-muted">Cette action est <strong>irréversible</strong>.</p>
+                    
+                    <form method="post" class="d-flex gap-2">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-danger">
+                            <i class="fas fa-trash"></i> Supprimer Définitivement
+                        </button>
+                        <a href="{% url 'events:manage_event' event.id %}" class="btn btn-secondary">
+                            <i class="fas fa-times"></i> Annuler
+                        </a>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
